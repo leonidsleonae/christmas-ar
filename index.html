@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<title>Santa’s Gift Race AR</title>
+<title>Santa’s Scanner</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
@@ -10,150 +10,174 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Mali",system-ui,sans-serif;color:#fff;user-select:none}
-#ui{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px}
-#ui button,#ui .word{pointer-events:auto}
-.word{align-self:center;text-align:center;background:rgba(255,255,255,.95);color:#222;border-radius:18px;padding:6px 22px;border:4px solid #ffd166}
-.word b{display:block;font-size:clamp(28px,7vmin,56px);line-height:1.1}.word small{font-size:clamp(13px,2.6vmin,20px);color:#666}
-#status{align-self:center;text-align:center;font-weight:700;font-size:clamp(14px,3vmin,22px);background:rgba(0,0,0,.55);border-radius:12px;padding:4px 12px;margin-top:6px}
-.mid{flex:1}
-.bottom{display:flex;gap:10px}
-.side{flex:1;display:flex;flex-direction:column;gap:4px}
-.tree{background:rgba(0,0,0,.55);border-radius:14px;padding:4px 8px;display:flex;align-items:center;gap:6px;min-height:42px}
-.tree .g{flex:1;font-size:16px;word-break:break-all}.tree .n{font-weight:700;font-size:22px}
-.buzz{border:0;border-radius:22px;color:#fff;font:inherit;font-weight:700;font-size:clamp(20px,5vmin,34px);padding:14px 6px;box-shadow:0 6px 0 #0006}
-.buzz.on{outline:5px solid #ffd166;transform:translateY(4px)}
-#p0 .buzz{background:#d62f3a}#p1 .buzz{background:#2a9d5c}
-.tool{background:rgba(0,0,0,.55);color:#fff;border:2px solid #fff6;border-radius:12px;padding:6px 10px;font:inherit;font-size:14px}
-.tools{position:absolute;top:8px;right:10px;display:flex;gap:6px;flex-direction:column}
-.ov{position:fixed;inset:0;z-index:20;background:rgba(10,30,25,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
-.ov.hide{display:none}
-.ov h1{margin:0;font-size:clamp(30px,8vmin,56px);color:#ffd166}.ov p{margin:0;max-width:34em;line-height:1.5;font-size:clamp(15px,3vmin,22px)}
-.big{background:#d62f3a;color:#fff;border:0;border-radius:20px;padding:14px 28px;font:inherit;font-weight:700;font-size:clamp(18px,4vmin,28px);box-shadow:0 5px 0 #0006}
-.big:disabled{opacity:.5}
+#ui{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;padding:6px 8px;gap:6px}
+#ui button{pointer-events:auto}
+.panel{background:rgba(10,30,25,.8);border-radius:18px;padding:8px 14px}
+.top{display:flex;align-items:center;gap:12px}
+#who{flex:1;font-weight:700;font-size:clamp(15px,3vmin,26px);color:#ffd166}
+#pts{font-size:clamp(28px,7vmin,60px);font-weight:700;line-height:1}
+#pts small{font-size:.35em;display:block;text-align:center;font-weight:500}
+.word{text-align:center}
+#en{display:block;font-size:clamp(34px,10vmin,88px);line-height:1.1;font-weight:700}
+#th{font-size:clamp(15px,3vmin,26px);color:#ffd166}
+#bar{position:relative;height:30px;background:rgba(0,0,0,.55);border-radius:15px;overflow:hidden}
+#fill{position:absolute;inset:0 auto 0 0;width:100%;background:#2a9d5c}#fill.low{background:#d62f3a}
+#sec{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:18px}
+.mid{flex:1;display:grid;place-items:center;min-height:0}
+#fx{font-size:clamp(50px,16vmin,150px);font-weight:700;text-shadow:0 4px 16px #000;text-align:center;opacity:0;transition:opacity .15s}
+#fx.show{opacity:1}
+.bot{display:flex;gap:8px;align-items:stretch}
+.big{background:#d62f3a;color:#fff;border:0;border-radius:18px;padding:10px 18px;font:inherit;font-weight:700;font-size:clamp(16px,3.6vmin,26px);box-shadow:0 4px 0 #0006}
+.big.g{background:#555}.big:disabled{opacity:.4}
+.sc{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.c{background:rgba(10,30,25,.8);border:3px solid transparent;border-radius:12px;text-align:center;padding:2px;line-height:1.2}
+.c.me{border-color:#ffd166}
+.c span{font-size:18px}.c b{display:block;font-size:20px}
+.c button{border:0;background:#fff3;color:#fff;border-radius:6px;width:42%;font-size:14px;padding:1px 0}
+.t{background:rgba(0,0,0,.5);color:#fff;border:2px solid #fff6;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,30,25,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;overflow:auto}
+.ov.hide{display:none}.ov h1{margin:0;color:#ffd166;font-size:clamp(26px,6vmin,48px)}.ov p{margin:0;max-width:36em;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+.chip{border:2px solid #fff5;background:transparent;color:#fff;border-radius:999px;padding:5px 11px;font:inherit}.chip.on{background:#2a9d5c;border-color:#2a9d5c}
+select{font:inherit;padding:5px 9px;border-radius:8px}
+ol{text-align:left;font-size:20px;line-height:1.7;list-style:none;padding:0}
 </style>
 </head>
 <body>
-<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 4; uiScanning: no; uiLoading: yes;"
-         color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false"
-         device-orientation-permission-ui="enabled: false">
-  <a-camera position="0 0 0" look-controls="enabled: false" cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-camera>
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 3; uiScanning: no; uiLoading: yes;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 </a-scene>
 
 <div id="ui">
-  <div>
-    <div class="word" style="display:table;margin:0 auto"><b id="wEn">…</b><small id="wTh"></small></div>
-    <div id="status" style="display:table;margin:6px auto 0">กำลังเตรียมกล้อง…</div>
-  </div>
-  <div class="tools"><button class="tool" id="bTh">ไทย: เปิด</button><button class="tool" id="bSay">🔊 ฟังอีกครั้ง</button></div>
-  <div class="mid"></div>
-  <div class="bottom">
-    <div class="side" id="p0"><div class="tree"><span>🎄</span><span class="g"></span><span class="n">0</span></div><button class="buzz">🔴 ทีมแดง กด!</button></div>
-    <div class="side" id="p1"><div class="tree"><span>🎄</span><span class="g"></span><span class="n">0</span></div><button class="buzz">🟢 ทีมเขียว กด!</button></div>
-  </div>
+  <div class="panel top"><div id="who"></div><div id="pts">0<small>คะแนนรอบนี้</small></div><button class="t" id="bTh">ไทย: เปิด</button><button class="t" id="bSay">🔊</button></div>
+  <div id="bar"><i id="fill"></i><span id="sec"></span></div>
+  <div class="panel word"><span id="en">Santa’s Scanner</span><span id="th"></span></div>
+  <div class="mid"><div id="fx"></div></div>
+  <div class="bot"><button class="big" id="main">▶ เริ่ม</button><button class="big g" id="skip" disabled>⏭ ข้าม</button><div class="sc" id="sc"></div></div>
 </div>
 
-<div class="ov" id="menu">
-  <h1>🎅 Santa’s Gift Race 🎁</h1>
-  <p>วางการ์ด 3–4 ใบให้กล้องเห็น ฟังคำศัพท์ แล้วแข่งกันกดปุ่มของทีม ใครกดก่อนได้แตะของที่ลอยอยู่บนการ์ดที่ถูกต้อง!</p>
-  <button class="big" id="go" disabled>กำลังโหลด…</button>
+<div class="ov" id="setup">
+  <h1>🎅 Santa’s Scanner 🎁</h1>
+  <p>แต่ละกลุ่มส่งตัวแทน 1 คน ยืนหน้ากล้อง เกมพูดคำศัพท์ทีละคำ ชูการ์ดที่ถูกให้กล้องเห็น <b>ถูกได้ +1 คะแนนและขึ้นคำใหม่ทันที ชูผิดโดนหัก −1</b> คำศัพท์วนไปเรื่อย ๆ จนหมดเวลา แล้วสลับกลุ่มถัดไป<br>วางการ์ดที่เหลือไว้นอกกรอบกล้อง</p>
+  <div>เวลาต่อกลุ่ม: <select id="sSec"><option value="30">30 วินาที</option><option value="45">45 วินาที</option><option value="60" selected>60 วินาที</option><option value="90">90 วินาที</option></select>
+   &nbsp; จำนวนรอบ: <select id="sRd"><option value="1">1 รอบ (กลุ่มละ 1 ครั้ง)</option><option value="2">2 รอบ</option></select></div>
+  <div class="chips" id="chips"></div>
+  <div style="display:flex;gap:8px"><button class="t" id="q6">6 คำแรก</button><button class="t" id="qAll">ทั้ง 15 คำ</button></div>
+  <button class="big" id="go" disabled>กำลังโหลดกล้อง…</button>
 </div>
-<div class="ov hide" id="end"><h1 id="endT"></h1><p id="endS"></p><button class="big" id="again">🎁 เล่นอีกครั้ง</button></div>
+<div class="ov hide" id="end"><h1 id="eT"></h1><ol id="eL"></ol><button class="big" id="again">🎁 เล่นใหม่</button></div>
 
 <script>
-/* ===== แก้ตรงนี้: เรียงตามลำดับรูปที่อัปโหลดตอนคอมไพล์ (รูปที่ 1 = index 0) =====
-   [คำอังกฤษ, อีโมจิที่ลอยขึ้น, คำแปลไทย] */
-var W=[
- ["Present","🎁","ของขวัญ"],["Stocking","🧦","ถุงเท้า"],["Gingerbread","🍪","ขนมปังขิง"],
- ["Snow globe","🔮","ลูกแก้วหิมะ"],["Star","⭐","ดาว"],["Christmas tree","🎄","ต้นคริสต์มาส"],
- ["Elf","🧝","เอลฟ์"],["Snowman","⛄","มนุษย์หิมะ"],["Wreath","🏵️","พวงมาลัยคริสต์มาส"],
- ["Snowflake","❄️","เกล็ดหิมะ"],["Candy cane","🍭","ลูกกวาด"],["Santa Claus","🎅","ซานต้า คลอส"],
- ["Bell","🔔","ระฆังหรือกระดิ่ง"],["Chimney","🏠","ปล่องไฟ"],["Reindeer","🦌","กวางเรนเดียร์"]
-];
-var ROUNDS=10,HINT=8000;
-/* ===== จบส่วนแก้ ===== */
-
-var $=function(i){return document.getElementById(i)};
+/* ลำดับต้องตรงกับรูปที่คอมไพล์ใน targets.mind */
+var W=[["Present","🎁","ของขวัญ"],["Stocking","🧦","ถุงเท้า"],["Gingerbread","🍪","ขนมปังขิง"],["Snow globe","🔮","ลูกแก้วหิมะ"],["Star","⭐","ดาว"],["Christmas tree","🎄","ต้นคริสต์มาส"],["Elf","🧝","เอลฟ์"],["Snowman","⛄","มนุษย์หิมะ"],["Wreath","🏵️","พวงมาลัยคริสต์มาส"],["Snowflake","❄️","เกล็ดหิมะ"],["Candy cane","🍭","ลูกกวาด"],["Santa Claus","🎅","ซานต้า คลอส"],["Bell","🔔","ระฆังหรือกระดิ่ง"],["Chimney","🏠","ปล่องไฟ"],["Reindeer","🦌","กวางเรนเดียร์"]];
+var G=[["Santa","🎅"],["Elf","🧝"],["Reindeer","🦌"],["Snowman","⛄"],["Star","⭐"],["Bell","🔔"]];
+var ARM=600,$=function(i){return document.getElementById(i)};
 var scene=document.querySelector("a-scene");
-var vis={},rings=[],scores,round,phase,turn,tried,cur,prev=-1,showTh=true,hintT,nextT,ac;
-
-function tex(e){var c=document.createElement("canvas");c.width=c.height=256;var x=c.getContext("2d");
-  x.font="190px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,128,140);return c.toDataURL()}
+var on=W.map(function(_,i){return i<6}),SEC=60,turns,ti,scores,turnPts,deck,cur,prevW=-1,phase="idle",timer,armAt=0,showTh=true,fxT;
+var vis={},stable={},rings=[],wrongArm=0;
 
 W.forEach(function(w,i){
   var t=document.createElement("a-entity");t.setAttribute("mindar-image-target","targetIndex: "+i);
-  var im=document.createElement("a-image");
-  im.setAttribute("src",tex(w[1]));im.setAttribute("width","0.6");im.setAttribute("height","0.6");
-  im.setAttribute("position","0 0 0.15");im.setAttribute("class","clickable");im.setAttribute("transparent","true");
-  im.setAttribute("animation","property: position; to: 0 0.05 0.15; dir: alternate; dur: 900; loop: true; easing: easeInOutSine");
-  im.addEventListener("click",function(){pick(i)});
-  var r=document.createElement("a-ring");
-  r.setAttribute("radius-inner","0.31");r.setAttribute("radius-outer","0.36");r.setAttribute("color","#ffd166");
-  r.setAttribute("position","0 0 0.05");r.setAttribute("visible","false");
-  t.appendChild(r);t.appendChild(im);scene.appendChild(t);rings[i]=r;
+  var r=document.createElement("a-ring");r.setAttribute("radius-inner","0.28");r.setAttribute("radius-outer","0.36");r.setAttribute("color","#ffd166");r.setAttribute("position","0 0 0.05");
+  t.appendChild(r);scene.appendChild(t);rings[i]=r;
   t.addEventListener("targetFound",function(){vis[i]=1});
-  t.addEventListener("targetLost",function(){delete vis[i]});
+  t.addEventListener("targetLost",function(){delete vis[i];stable[i]=0;r.setAttribute("color","#ffd166")});
 });
 
-function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
-function beep(f,d,ty){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function good(){beep(660,.12);setTimeout(function(){beep(880,.12)},120);setTimeout(function(){beep(1175,.2)},240)}
-function bad(){beep(180,.3,"sawtooth")}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function beep(f,d){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function fx(t,ms){var f=$("fx");f.textContent=t;f.classList.add("show");clearTimeout(fxT);fxT=setTimeout(function(){f.classList.remove("show")},ms||800)}
 
-function paint(){for(var p=0;p<2;p++){var b=$("p"+p);b.querySelector(".g").textContent=new Array(scores[p]+1).join("🎁");b.querySelector(".n").textContent=scores[p]}}
-function visList(){return Object.keys(vis).map(Number)}
-function clearRings(){rings.forEach(function(r){r.setAttribute("visible","false")})}
-function mark(){document.querySelectorAll(".buzz").forEach(function(b,i){b.classList.toggle("on",i===turn)});
-  $("status").textContent=(turn?"🟢 ทีมเขียว":"🔴 ทีมแดง")+" แตะของที่ถูกต้องบนการ์ด!"}
+function chips(){var c=$("chips");c.innerHTML="";W.forEach(function(w,i){var b=document.createElement("button");b.className="chip"+(on[i]?" on":"");b.textContent=w[1]+" "+w[0];b.onclick=function(){on[i]=!on[i];b.classList.toggle("on")};c.appendChild(b)})}
+function board(){var s=$("sc");s.innerHTML="";G.forEach(function(g,i){var d=document.createElement("div");d.className="c";d.id="c"+i;d.innerHTML="<span>"+g[1]+"</span><b id='s"+i+"'>"+scores[i]+"</b><button>−</button><button>+</button>";
+  var b=d.querySelectorAll("button");b[0].onclick=function(){adj(i,-1)};b[1].onclick=function(){adj(i,1)};s.appendChild(d)})}
+function adj(g,n){scores[g]=Math.max(0,scores[g]+n);$("s"+g).textContent=scores[g];if(turns&&turns[ti]&&turns[ti].g===g){turnPts=Math.max(0,turnPts+n);$("pts").firstChild.nodeValue=turnPts}}
+function mark(){document.querySelectorAll(".c").forEach(function(c){c.classList.remove("me")});if(turns[ti])$("c"+turns[ti].g).classList.add("me")}
 
 function start(){
-  scores=[0,0];round=0;prev=-1;
-  $("menu").classList.add("hide");$("end").classList.add("hide");paint();nextRound();
+  if(on.filter(Boolean).length<3){$("go").textContent="เลือกอย่างน้อย 3 คำ";setTimeout(function(){$("go").textContent="🎄 เริ่มเกม"},1500);return}
+  SEC=+$("sSec").value;var R=+$("sRd").value;turns=[];
+  for(var r=1;r<=R;r++)for(var g=0;g<6;g++)turns.push({g:g,r:r});
+  ti=0;scores=[0,0,0,0,0,0];deck=[];cur=null;prevW=-1;clearInterval(timer);
+  $("setup").classList.add("hide");$("end").classList.add("hide");board();ready();
 }
-function nextRound(){
-  clearTimeout(hintT);clearTimeout(nextT);clearRings();
-  document.querySelectorAll(".buzz").forEach(function(b){b.classList.remove("on")});
-  if(round>=ROUNDS)return finish();
-  var v=visList();
-  if(v.length<2){phase="idle";$("status").textContent="ส่องกล้องให้เห็นการ์ดอย่างน้อย 2 ใบ";nextT=setTimeout(nextRound,700);return}
-  var pool=v.filter(function(i){return i!==prev});if(!pool.length)pool=v;
-  cur=pool[Math.floor(Math.random()*pool.length)];prev=cur;
-  tried=[];turn=-1;phase="wait";
-  $("wEn").textContent=W[cur][0];$("wTh").textContent=showTh?W[cur][2]:"";
-  $("status").textContent="รอบ "+(round+1)+"/"+ROUNDS+" — ใครรู้ กดปุ่มก่อน!";
-  say(W[cur][0]);hintT=setTimeout(hint,HINT);
+function ready(){
+  phase="ready";var t=turns[ti];turnPts=0;mark();
+  $("who").textContent=G[t.g][1]+" กลุ่ม "+G[t.g][0]+" — ส่งตัวแทนคนที่ "+t.r+" มาหน้ากล้อง";
+  $("pts").firstChild.nodeValue="0";$("en").textContent="พร้อมไหม?";$("th").textContent="";
+  $("fill").style.width="100%";$("fill").classList.remove("low");$("sec").textContent=SEC+" วินาที";
+  $("main").textContent="▶ เริ่ม!";$("main").disabled=false;$("skip").disabled=true;
 }
-function hint(){rings[cur].setAttribute("visible","true")}
-function buzz(p){if(phase!=="wait")return;beep(440,.08,"square");phase="answer";turn=p;mark()}
-function pick(i){
-  if(phase!=="answer")return;
-  if(i===cur){
-    phase="done";clearTimeout(hintT);good();scores[turn]++;paint();
-    $("status").textContent="🎉 ถูกต้อง! "+W[cur][0]+" = "+W[cur][2];
-    round++;nextT=setTimeout(nextRound,1800);
-  }else{
-    bad();tried.push(turn);
-    if(tried.length>=2){phase="done";hint();$("status").textContent="คำตอบคือการ์ดที่มีวงแหวนทอง: "+W[cur][0];say(W[cur][0]);round++;nextT=setTimeout(nextRound,2800)}
-    else{turn=1-turn;phase="answer";mark();$("status").textContent+=" (อีกทีมตอบผิด)"}
-  }
+function countdown(){
+  phase="count";$("main").disabled=true;var n=3;fx(n,900);beep(500,.1);
+  var c=setInterval(function(){n--;if(n>0){fx(n,900);beep(500,.1)}else{clearInterval(c);fx("GO!",700);beep(900,.25);live()}},1000);
+}
+function draw(){
+  if(!deck.length){var idx=[];on.forEach(function(v,i){if(v)idx.push(i)});deck=shuf(idx);if(deck.length>1&&deck[deck.length-1]===prevW)deck.unshift(deck.pop())}
+  return deck.pop();
+}
+function nextWord(){
+  cur=draw();prevW=cur;armAt=Date.now()+ARM;wrongArm=Date.now()+1500;stable={};
+  rings.forEach(function(r){r.setAttribute("color","#ffd166")});
+  $("en").textContent=W[cur][0];$("th").textContent=showTh?W[cur][2]:"";say(W[cur][0]);
+}
+function live(){
+  phase="live";$("skip").disabled=false;nextWord();
+  var t0=Date.now();clearInterval(timer);
+  timer=setInterval(function(){
+    var left=SEC-(Date.now()-t0)/1000;
+    if(left<=0){clearInterval(timer);over();return}
+    $("fill").style.width=(left/SEC*100)+"%";$("fill").classList.toggle("low",left<10);$("sec").textContent=Math.ceil(left)+" วินาที";
+  },100);
+}
+function hit(){
+  var g=turns[ti].g;scores[g]++;turnPts++;$("s"+g).textContent=scores[g];$("pts").firstChild.nodeValue=turnPts;
+  fx("✅ "+W[cur][1],700);beep(660,.1);setTimeout(function(){beep(990,.18)},110);
+  nextWord();
+}
+setInterval(function(){
+  if(phase!=="live"||Date.now()<armAt)return;
+  Object.keys(vis).forEach(function(k){
+    k=+k;stable[k]=(stable[k]||0)+1;
+    if(k===cur){rings[k].setAttribute("color","#2ee06b");if(stable[k]>=2){hit();return}}
+    else{rings[k].setAttribute("color","#ff4d4d");if(stable[k]===5&&Date.now()>wrongArm)miss()}
+  });
+},100);
+function miss(){
+  var g=turns[ti].g;
+  if(turnPts>0){turnPts--;scores[g]--;$("s"+g).textContent=scores[g];$("pts").firstChild.nodeValue=turnPts;fx("❌ −1",700)}
+  else fx("❌",600);
+  beep(200,.25);
+}
+function over(){
+  phase="over";$("skip").disabled=true;beep(300,.5);
+  var t=turns[ti];$("sec").textContent="⏰ หมดเวลา!";$("fill").style.width="0%";
+  $("en").textContent=G[t.g][1]+" ได้ "+turnPts+" คะแนน!";$("th").textContent="ใช้ปุ่ม − + ใต้กลุ่มแก้คะแนนได้";
+  fx("⏰",900);
+  $("main").disabled=false;$("main").textContent=ti>=turns.length-1?"🏆 สรุปคะแนน":"กลุ่มต่อไป ▶";
 }
 function finish(){
-  var a=scores[0],b=scores[1];
-  $("endT").textContent=a===b?"🤝 เสมอกัน!":(a>b?"🔴 ทีมแดงชนะ!":"🟢 ทีมเขียวชนะ!");
-  $("endS").textContent="แดง "+a+" 🎁 | เขียว "+b+" 🎁 — ซานตาขอบคุณทุกคน 🎅";
-  $("end").classList.remove("hide");good();
+  var o=G.map(function(g,i){return{n:g[1]+" "+g[0],s:scores[i]}}).sort(function(a,b){return b.s-a.s});
+  var w=o.filter(function(x){return x.s===o[0].s}).map(function(x){return x.n}),m=["🥇","🥈","🥉","4.","5.","6."];
+  $("eT").textContent="🏆 "+w.join(" & ")+(w.length>1?" เสมอกัน!":" ชนะ!");
+  $("eL").innerHTML=o.map(function(x,i){return"<li>"+m[i]+" "+x.n+" — "+x.s+" คะแนน</li>"}).join("");
+  $("end").classList.remove("hide");beep(880,.2);
 }
-/* ถ้าการ์ดของคำที่ถามหายไปจากกล้องก่อนมีใครกด ให้สุ่มคำใหม่ */
-setInterval(function(){if(phase==="wait"&&!vis[cur]){nextRound()}},600);
-
-$("p0").querySelector(".buzz").onclick=function(){buzz(0)};
-$("p1").querySelector(".buzz").onclick=function(){buzz(1)};
-document.addEventListener("keydown",function(e){var k=e.key.toLowerCase();if(k==="a")buzz(0);if(k==="l")buzz(1)});
-$("bSay").onclick=function(){if(cur!=null)say(W[cur][0])};
-$("bTh").onclick=function(){showTh=!showTh;$("bTh").textContent="ไทย: "+(showTh?"เปิด":"ปิด");if(cur!=null)$("wTh").textContent=showTh?W[cur][2]:""};
+$("main").onclick=function(){
+  if(phase==="ready")countdown();
+  else if(phase==="over"){if(ti>=turns.length-1)finish();else{ti++;ready()}}
+};
+$("skip").onclick=function(){if(phase==="live"){fx("⏭",400);nextWord()}};
+$("bSay").onclick=function(){if(cur!=null&&phase==="live")say(W[cur][0])};
+$("bTh").onclick=function(){showTh=!showTh;$("bTh").textContent="ไทย: "+(showTh?"เปิด":"ปิด");if(cur!=null&&phase==="live")$("th").textContent=showTh?W[cur][2]:""};
 $("go").onclick=start;
-$("again").onclick=start;
-scene.addEventListener("arReady",function(){$("go").disabled=false;$("go").textContent="🎄 เริ่มเกม";$("status").textContent="พร้อมแล้ว!"});
-scene.addEventListener("arError",function(){$("go").textContent="เปิดกล้องไม่ได้";$("menu").querySelector("p").textContent="กรุณากดอนุญาตกล้อง และเปิดผ่านเว็บ https:// แล้วโหลดหน้าใหม่"});
+$("again").onclick=function(){$("end").classList.add("hide");$("setup").classList.remove("hide")};
+$("q6").onclick=function(){on=W.map(function(_,i){return i<6});chips()};
+$("qAll").onclick=function(){on=W.map(function(){return true});chips()};
+chips();
+scene.addEventListener("arReady",function(){$("go").disabled=false;$("go").textContent="🎄 เริ่มเกม"});
+scene.addEventListener("arError",function(){$("go").textContent="เปิดกล้องไม่ได้ — ต้องเปิดผ่าน https:// และอนุญาตกล้อง"});
 </script>
 </body>
 </html>
