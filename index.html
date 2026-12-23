@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Santa’s Gift Race AR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Mali",system-ui,sans-serif;color:#fff;user-select:none}
+#ui{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px}
+#ui button,#ui .word{pointer-events:auto}
+.word{align-self:center;text-align:center;background:rgba(255,255,255,.95);color:#222;border-radius:18px;padding:6px 22px;border:4px solid #ffd166}
+.word b{display:block;font-size:clamp(28px,7vmin,56px);line-height:1.1}.word small{font-size:clamp(13px,2.6vmin,20px);color:#666}
+#status{align-self:center;text-align:center;font-weight:700;font-size:clamp(14px,3vmin,22px);background:rgba(0,0,0,.55);border-radius:12px;padding:4px 12px;margin-top:6px}
+.mid{flex:1}
+.bottom{display:flex;gap:10px}
+.side{flex:1;display:flex;flex-direction:column;gap:4px}
+.tree{background:rgba(0,0,0,.55);border-radius:14px;padding:4px 8px;display:flex;align-items:center;gap:6px;min-height:42px}
+.tree .g{flex:1;font-size:16px;word-break:break-all}.tree .n{font-weight:700;font-size:22px}
+.buzz{border:0;border-radius:22px;color:#fff;font:inherit;font-weight:700;font-size:clamp(20px,5vmin,34px);padding:14px 6px;box-shadow:0 6px 0 #0006}
+.buzz.on{outline:5px solid #ffd166;transform:translateY(4px)}
+#p0 .buzz{background:#d62f3a}#p1 .buzz{background:#2a9d5c}
+.tool{background:rgba(0,0,0,.55);color:#fff;border:2px solid #fff6;border-radius:12px;padding:6px 10px;font:inherit;font-size:14px}
+.tools{position:absolute;top:8px;right:10px;display:flex;gap:6px;flex-direction:column}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,30,25,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.ov.hide{display:none}
+.ov h1{margin:0;font-size:clamp(30px,8vmin,56px);color:#ffd166}.ov p{margin:0;max-width:34em;line-height:1.5;font-size:clamp(15px,3vmin,22px)}
+.big{background:#d62f3a;color:#fff;border:0;border-radius:20px;padding:14px 28px;font:inherit;font-weight:700;font-size:clamp(18px,4vmin,28px);box-shadow:0 5px 0 #0006}
+.big:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 4; uiScanning: no; uiLoading: yes;"
+         color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false"
+         device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false" cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-camera>
+</a-scene>
+
+<div id="ui">
+  <div>
+    <div class="word" style="display:table;margin:0 auto"><b id="wEn">…</b><small id="wTh"></small></div>
+    <div id="status" style="display:table;margin:6px auto 0">กำลังเตรียมกล้อง…</div>
+  </div>
+  <div class="tools"><button class="tool" id="bTh">ไทย: เปิด</button><button class="tool" id="bSay">🔊 ฟังอีกครั้ง</button></div>
+  <div class="mid"></div>
+  <div class="bottom">
+    <div class="side" id="p0"><div class="tree"><span>🎄</span><span class="g"></span><span class="n">0</span></div><button class="buzz">🔴 ทีมแดง กด!</button></div>
+    <div class="side" id="p1"><div class="tree"><span>🎄</span><span class="g"></span><span class="n">0</span></div><button class="buzz">🟢 ทีมเขียว กด!</button></div>
+  </div>
+</div>
+
+<div class="ov" id="menu">
+  <h1>🎅 Santa’s Gift Race 🎁</h1>
+  <p>วางการ์ด 3–4 ใบให้กล้องเห็น ฟังคำศัพท์ แล้วแข่งกันกดปุ่มของทีม ใครกดก่อนได้แตะของที่ลอยอยู่บนการ์ดที่ถูกต้อง!</p>
+  <button class="big" id="go" disabled>กำลังโหลด…</button>
+</div>
+<div class="ov hide" id="end"><h1 id="endT"></h1><p id="endS"></p><button class="big" id="again">🎁 เล่นอีกครั้ง</button></div>
+
+<script>
+/* ===== แก้ตรงนี้: เรียงตามลำดับรูปที่อัปโหลดตอนคอมไพล์ (รูปที่ 1 = index 0) =====
+   [คำอังกฤษ, อีโมจิที่ลอยขึ้น, คำแปลไทย] */
+var W=[
+ ["Present","🎁","ของขวัญ"],["Stocking","🧦","ถุงเท้า"],["Gingerbread","🍪","ขนมปังขิง"],
+ ["Snow globe","🔮","ลูกแก้วหิมะ"],["Star","⭐","ดาว"],["Christmas tree","🎄","ต้นคริสต์มาส"],
+ ["Elf","🧝","เอลฟ์"],["Snowman","⛄","มนุษย์หิมะ"],["Wreath","🏵️","พวงมาลัยคริสต์มาส"],
+ ["Snowflake","❄️","เกล็ดหิมะ"],["Candy cane","🍭","ลูกกวาด"],["Santa Claus","🎅","ซานต้า คลอส"],
+ ["Bell","🔔","ระฆังหรือกระดิ่ง"],["Chimney","🏠","ปล่องไฟ"],["Reindeer","🦌","กวางเรนเดียร์"]
+];
+var ROUNDS=10,HINT=8000;
+/* ===== จบส่วนแก้ ===== */
+
+var $=function(i){return document.getElementById(i)};
+var scene=document.querySelector("a-scene");
+var vis={},rings=[],scores,round,phase,turn,tried,cur,prev=-1,showTh=true,hintT,nextT,ac;
+
+function tex(e){var c=document.createElement("canvas");c.width=c.height=256;var x=c.getContext("2d");
+  x.font="190px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,128,140);return c.toDataURL()}
+
+W.forEach(function(w,i){
+  var t=document.createElement("a-entity");t.setAttribute("mindar-image-target","targetIndex: "+i);
+  var im=document.createElement("a-image");
+  im.setAttribute("src",tex(w[1]));im.setAttribute("width","0.6");im.setAttribute("height","0.6");
+  im.setAttribute("position","0 0 0.15");im.setAttribute("class","clickable");im.setAttribute("transparent","true");
+  im.setAttribute("animation","property: position; to: 0 0.05 0.15; dir: alternate; dur: 900; loop: true; easing: easeInOutSine");
+  im.addEventListener("click",function(){pick(i)});
+  var r=document.createElement("a-ring");
+  r.setAttribute("radius-inner","0.31");r.setAttribute("radius-outer","0.36");r.setAttribute("color","#ffd166");
+  r.setAttribute("position","0 0 0.05");r.setAttribute("visible","false");
+  t.appendChild(r);t.appendChild(im);scene.appendChild(t);rings[i]=r;
+  t.addEventListener("targetFound",function(){vis[i]=1});
+  t.addEventListener("targetLost",function(){delete vis[i]});
+});
+
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function beep(f,d,ty){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function good(){beep(660,.12);setTimeout(function(){beep(880,.12)},120);setTimeout(function(){beep(1175,.2)},240)}
+function bad(){beep(180,.3,"sawtooth")}
+
+function paint(){for(var p=0;p<2;p++){var b=$("p"+p);b.querySelector(".g").textContent=new Array(scores[p]+1).join("🎁");b.querySelector(".n").textContent=scores[p]}}
+function visList(){return Object.keys(vis).map(Number)}
+function clearRings(){rings.forEach(function(r){r.setAttribute("visible","false")})}
+function mark(){document.querySelectorAll(".buzz").forEach(function(b,i){b.classList.toggle("on",i===turn)});
+  $("status").textContent=(turn?"🟢 ทีมเขียว":"🔴 ทีมแดง")+" แตะของที่ถูกต้องบนการ์ด!"}
+
+function start(){
+  scores=[0,0];round=0;prev=-1;
+  $("menu").classList.add("hide");$("end").classList.add("hide");paint();nextRound();
+}
+function nextRound(){
+  clearTimeout(hintT);clearTimeout(nextT);clearRings();
+  document.querySelectorAll(".buzz").forEach(function(b){b.classList.remove("on")});
+  if(round>=ROUNDS)return finish();
+  var v=visList();
+  if(v.length<2){phase="idle";$("status").textContent="ส่องกล้องให้เห็นการ์ดอย่างน้อย 2 ใบ";nextT=setTimeout(nextRound,700);return}
+  var pool=v.filter(function(i){return i!==prev});if(!pool.length)pool=v;
+  cur=pool[Math.floor(Math.random()*pool.length)];prev=cur;
+  tried=[];turn=-1;phase="wait";
+  $("wEn").textContent=W[cur][0];$("wTh").textContent=showTh?W[cur][2]:"";
+  $("status").textContent="รอบ "+(round+1)+"/"+ROUNDS+" — ใครรู้ กดปุ่มก่อน!";
+  say(W[cur][0]);hintT=setTimeout(hint,HINT);
+}
+function hint(){rings[cur].setAttribute("visible","true")}
+function buzz(p){if(phase!=="wait")return;beep(440,.08,"square");phase="answer";turn=p;mark()}
+function pick(i){
+  if(phase!=="answer")return;
+  if(i===cur){
+    phase="done";clearTimeout(hintT);good();scores[turn]++;paint();
+    $("status").textContent="🎉 ถูกต้อง! "+W[cur][0]+" = "+W[cur][2];
+    round++;nextT=setTimeout(nextRound,1800);
+  }else{
+    bad();tried.push(turn);
+    if(tried.length>=2){phase="done";hint();$("status").textContent="คำตอบคือการ์ดที่มีวงแหวนทอง: "+W[cur][0];say(W[cur][0]);round++;nextT=setTimeout(nextRound,2800)}
+    else{turn=1-turn;phase="answer";mark();$("status").textContent+=" (อีกทีมตอบผิด)"}
+  }
+}
+function finish(){
+  var a=scores[0],b=scores[1];
+  $("endT").textContent=a===b?"🤝 เสมอกัน!":(a>b?"🔴 ทีมแดงชนะ!":"🟢 ทีมเขียวชนะ!");
+  $("endS").textContent="แดง "+a+" 🎁 | เขียว "+b+" 🎁 — ซานตาขอบคุณทุกคน 🎅";
+  $("end").classList.remove("hide");good();
+}
+/* ถ้าการ์ดของคำที่ถามหายไปจากกล้องก่อนมีใครกด ให้สุ่มคำใหม่ */
+setInterval(function(){if(phase==="wait"&&!vis[cur]){nextRound()}},600);
+
+$("p0").querySelector(".buzz").onclick=function(){buzz(0)};
+$("p1").querySelector(".buzz").onclick=function(){buzz(1)};
+document.addEventListener("keydown",function(e){var k=e.key.toLowerCase();if(k==="a")buzz(0);if(k==="l")buzz(1)});
+$("bSay").onclick=function(){if(cur!=null)say(W[cur][0])};
+$("bTh").onclick=function(){showTh=!showTh;$("bTh").textContent="ไทย: "+(showTh?"เปิด":"ปิด");if(cur!=null)$("wTh").textContent=showTh?W[cur][2]:""};
+$("go").onclick=start;
+$("again").onclick=start;
+scene.addEventListener("arReady",function(){$("go").disabled=false;$("go").textContent="🎄 เริ่มเกม";$("status").textContent="พร้อมแล้ว!"});
+scene.addEventListener("arError",function(){$("go").textContent="เปิดกล้องไม่ได้";$("menu").querySelector("p").textContent="กรุณากดอนุญาตกล้อง และเปิดผ่านเว็บ https:// แล้วโหลดหน้าใหม่"});
+</script>
+</body>
+</html>
