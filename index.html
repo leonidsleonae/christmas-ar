@@ -7,12 +7,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-<script>
-/* MindAR รุ่นนี้ล็อกกล้องหลังไว้ ตัวนี้เปลี่ยนให้เลือกกล้องหน้า/หลังได้ (ใส่ ?cam=front ท้ายลิงก์ = เริ่มด้วยกล้องหน้า) */
-var camMode=/[?&]cam=front/.test(location.search)?"user":"environment";
-(function(){var md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;var o=md.getUserMedia.bind(md);
-md.getUserMedia=function(c){if(c&&c.video){c=Object.assign({},c);c.video=(typeof c.video==="object")?Object.assign({},c.video):{};c.video.facingMode=camMode}return o(c)}})();
-</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Mali",system-ui,sans-serif;color:#fff;user-select:none}
@@ -55,7 +49,7 @@ ol{text-align:left;font-size:20px;line-height:1.7;list-style:none;padding:0}
 </a-scene>
 
 <div id="ui">
-  <div class="panel top"><div id="who"></div><div id="pts">0<small>คะแนนรอบนี้</small></div><button class="t" id="bTh">ไทย: เปิด</button><button class="t" id="bCam">🔄 กล้องหลัง</button><button class="t" id="bSay">🔊</button></div>
+  <div class="panel top"><div id="who"></div><div id="pts">0<small>คะแนนรอบนี้</small></div><button class="t" id="bTh">ไทย: เปิด</button><button class="t" id="bSay">🔊</button></div>
   <div id="bar"><i id="fill"></i><span id="sec"></span></div>
   <div class="panel word"><span id="en">Santa’s Scanner</span><span id="th"></span></div>
   <div class="mid"><div id="fx"></div></div>
@@ -69,7 +63,6 @@ ol{text-align:left;font-size:20px;line-height:1.7;list-style:none;padding:0}
    &nbsp; จำนวนรอบ: <select id="sRd"><option value="1">1 รอบ (กลุ่มละ 1 ครั้ง)</option><option value="2">2 รอบ</option></select></div>
   <div class="chips" id="chips"></div>
   <div style="display:flex;gap:8px"><button class="t" id="q6">6 คำแรก</button><button class="t" id="qAll">ทั้ง 15 คำ</button></div>
-  <button class="t" id="bCam2">🔄 กล้องหลัง (กดเพื่อสลับเป็นกล้องหน้า)</button><p id="camMsg" style="min-height:1.4em"></p>
   <button class="big" id="go" disabled>กำลังโหลดกล้อง…</button>
 </div>
 <div class="ov hide" id="end"><h1 id="eT"></h1><ol id="eL"></ol><button class="big" id="again">🎁 เล่นใหม่</button></div>
@@ -180,27 +173,14 @@ $("main").onclick=function(){
 $("skip").onclick=function(){if(phase==="live"){fx("⏭",400);nextWord()}};
 $("bSay").onclick=function(){if(cur!=null&&phase==="live")say(W[cur][0])};
 $("bTh").onclick=function(){showTh=!showTh;$("bTh").textContent="ไทย: "+(showTh?"เปิด":"ปิด");if(cur!=null&&phase==="live")$("th").textContent=showTh?W[cur][2]:""};
-var front=(camMode==="user"),camBusy=false;
-function camLabels(){var t=front?"🤳 กล้องหน้า":"🔄 กล้องหลัง";$("bCam").textContent=t;$("bCam2").textContent=t+" (กดเพื่อสลับ)"}
-function mirror(){var m=front?"scaleX(-1)":"",v=document.querySelector("video");if(v)v.style.transform=m;if(scene.canvas)scene.canvas.style.transform=m}
-function flipCam(){
-  if(phase==="live"||phase==="count"){fx("สลับกล้องได้ก่อนเริ่มเทิร์น",1200);return}
-  var sy=scene.systems&&scene.systems["mindar-image-system"];
-  if(camBusy)return;
-  if(!sy||!sy.controller){$("camMsg").textContent="กล้องยังไม่พร้อม รอสักครู่แล้วกดใหม่";return}
-  camBusy=true;front=!front;camMode=front?"user":"environment";vis={};stable={};
-  $("main").disabled=true;$("go").disabled=true;$("go").textContent="กำลังสลับกล้อง…";$("camMsg").textContent="";camLabels();
-  try{sy.stop();sy.start()}catch(e){camBusy=false;front=!front;camMode=front?"user":"environment";camLabels();$("camMsg").textContent="สลับกล้องไม่สำเร็จ ลองรีเฟรชหน้าเว็บ"}
-}
-$("bCam").onclick=flipCam;$("bCam2").onclick=flipCam;camLabels();
 $("go").onclick=start;
 $("again").onclick=function(){$("end").classList.add("hide");$("setup").classList.remove("hide")};
 $("q6").onclick=function(){on=W.map(function(_,i){return i<6});chips()};
 $("qAll").onclick=function(){on=W.map(function(){return true});chips()};
 chips();
 $("pen").textContent=PENALTY>0?"ชูผิดโดนหัก −"+PENALTY:"ชูผิดไม่หักคะแนน";
-scene.addEventListener("arReady",function(){$("go").disabled=false;$("go").textContent="🎄 เริ่มเกม";mirror();camBusy=false;if(phase==="ready")$("main").disabled=false});
-scene.addEventListener("arError",function(){camBusy=false;$("go").textContent="เปิดกล้องไม่ได้ — ต้องเปิดผ่าน https:// และอนุญาตกล้อง";$("camMsg").textContent="ถ้าสลับกล้องแล้วค้าง ให้กดสลับอีกครั้งหรือรีเฟรชหน้า"});
+scene.addEventListener("arReady",function(){$("go").disabled=false;$("go").textContent="🎄 เริ่มเกม"});
+scene.addEventListener("arError",function(){$("go").textContent="เปิดกล้องไม่ได้ — ต้องเปิดผ่าน https:// และอนุญาตกล้อง"});
 </script>
 </body>
 </html>
